@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TOEFL Speaking Study Card & Practice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #e9eef3;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .navy-header { background-color: #1b2a38; }
+    .teal-accent { background-color: #0d9488; }
+    .teal-text { color: #0d9488; }
+    .crimson-text { color: #be123c; }
+    .crimson-bg { background-color: #be123c; }
+    .rose-box { background-color: #fff1f2; border-color: #fecdd3; }
+    .cream-bg { background-color: #f8fafc; }
+
+    /* Pulsing waveform animation during recording */
+    @keyframes pulse-bar {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      width: 4px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: #be123c;
+      animation: pulse-bar 0.85s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+
+    @keyframes subtle-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.45); }
+      50% { box-shadow: 0 0 0 11px rgba(190, 18, 60, 0); }
+    }
+    .recording-ring {
+      animation: subtle-pulse 1.5s infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-5">
+
+  <!-- Mobile-First Container (max-width 430px centered) -->
+  <div class="w-full max-w-[430px] min-h-screen sm:min-h-[850px] sm:rounded-[28px] sm:shadow-2xl overflow-hidden flex flex-col cream-bg relative border border-slate-200/90">
+
+    <!-- Dark Navy Top Header Bar -->
+    <header class="navy-header text-white px-4 pt-4 pb-3 border-b-4 border-[#0d9488] sticky top-0 z-30 shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h1 class="text-[17px] font-extrabold tracking-tight leading-none">TOEFL Speaking Study Card</h1>
+          <div class="flex items-center gap-2 mt-2">
+            <span id="topicBadge" class="teal-accent text-white text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
+              광고 전략 (Advertising)
+            </span>
+            <span id="engineStatusPill" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-700/90 text-teal-200 border border-slate-600/80 flex items-center gap-1">
+              <i class="fa-solid fa-volume-high text-[9px]"></i>
+              <span id="engineStatusText">브라우저 자연스러운 음성 사용 중</span>
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openSettingsModal()" class="w-8 h-8 rounded-full bg-slate-700/80 hover:bg-slate-600 text-slate-100 flex items-center justify-center transition border border-slate-500/40" title="설정 (API Key)">
+            <i class="fa-solid fa-gear text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Selector Bar -->
+      <div id="daySelectorBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-3 pb-1">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Voice Character & Speed Row -->
+      <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-700/70">
+        <!-- Voice Character Selector -->
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[10px] text-slate-300 font-bold shrink-0"><i class="fa-solid fa-user-astronaut mr-1 text-teal-300"></i>캐릭터</span>
+          <select id="voiceSelect" onchange="onVoiceChange(this.value)" class="bg-slate-800 text-white text-[11px] font-semibold px-2 py-1 rounded-lg border border-slate-600 focus:outline-none focus:ring-1 focus:ring-teal-400">
+            <option value="Kore">Kore (또렷함)</option>
+            <option value="Puck">Puck (활기참)</option>
+            <option value="Aoede">Aoede (친근함)</option>
+            <option value="Fenrir">Fenrir (차분함)</option>
+            <option value="Charon">Charon (중저음)</option>
+          </select>
+        </div>
+
+        <!-- Playback Speed Toggle -->
+        <div class="flex items-center bg-slate-800 rounded-full p-0.5 border border-slate-600 text-[10px] font-bold shrink-0">
+          <button onclick="setRate(0.85)" data-rate="0.85" class="rate-btn px-2 py-0.5 rounded-full text-slate-300 transition">0.85x</button>
+          <button onclick="setRate(1.0)" data-rate="1.0" class="rate-btn px-2 py-0.5 rounded-full bg-[#0d9488] text-white transition">1.0x</button>
+          <button onclick="setRate(1.1)" data-rate="1.1" class="rate-btn px-2 py-0.5 rounded-full text-slate-300 transition">1.1x</button>
+        </div>
+      </div>
+
+      <!-- Audio Test & Live Status Bar -->
+      <div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-700/70">
+        <button id="audioTestBtn" onclick="runAudioTest()" class="shrink-0 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-900 font-extrabold text-[10.5px] px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm transition">
+          <i class="fa-solid fa-volume-high"></i> 오디오 테스트
+        </button>
+        <div id="audioStatusBar" class="flex-1 text-[10px] text-slate-200 truncate text-right font-medium">
+          대기 중 (오디오 테스트를 눌러 확인하세요)
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-24">
+
+      <!-- Card Title & Progress Indicator -->
+      <section class="flex items-start justify-between gap-2">
+        <div>
+          <h2 id="questionTitleEn" class="text-[20px] font-extrabold crimson-text leading-tight">
+            Q8. Recent Memorable Advertisement
+          </h2>
+          <p id="questionTitleKo" class="text-[13px] font-medium text-slate-600 mt-1">
+            최근 기억에 남는 광고와 그 이유
+          </p>
+        </div>
+        <span id="cardBadge" class="shrink-0 bg-slate-800 text-white text-[10.5px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider shadow-sm">
+          CARD 01 / 04
+        </span>
+      </section>
+
+      <!-- Question Box -->
+      <section class="rose-box border rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full crimson-bg text-white flex items-center justify-center text-xs font-extrabold shadow-sm">Q</span>
+            <span class="crimson-text font-bold text-sm">Question (면접관 질문)</span>
+          </div>
+          <span class="text-[10px] font-semibold text-rose-600 bg-white/80 px-2 py-0.5 rounded-full border border-rose-200">
+            Listen First
+          </span>
+        </div>
+
+        <p id="questionScript" class="text-[14px] leading-relaxed text-slate-800 font-medium"></p>
+
+        <div class="mt-3 flex items-center gap-2">
+          <button id="listenQuestionBtn" onclick="playAudio(currentQuestion().question, 'listenQuestionBtn')" class="flex-1 bg-white hover:bg-rose-50 active:scale-[0.98] transition text-[#be123c] border border-rose-200 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-volume-high"></i>
+            <span>질문 듣기</span>
+          </button>
+          <button onclick="stopAllAudio()" class="bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center gap-1" title="정지">
+            <i class="fa-solid fa-stop"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- Model Answer Card -->
+      <section class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full teal-accent text-white flex items-center justify-center text-xs shadow-sm">
+              <i class="fa-solid fa-comment-dots"></i>
+            </span>
+            <span class="teal-text font-bold text-sm">Model Answer</span>
+          </div>
+          <button id="toggleBlurBtn" onclick="toggleAnswerBlur()" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1">
+            <i class="fa-solid fa-eye-slash text-[10px]"></i> 가리기
+          </button>
+        </div>
+
+        <p id="modelAnswerText" class="text-[14px] leading-relaxed text-slate-800 transition-all duration-200"></p>
+
+        <div class="flex items-center gap-2">
+          <button id="listenModelBtn" onclick="playAudio(currentQuestion().modelAnswer, 'listenModelBtn')" class="flex-1 bg-teal-50 hover:bg-teal-100 active:scale-[0.98] transition text-[#0d9488] border border-teal-200 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-2">
+            <i class="fa-solid fa-headphones"></i>
+            <span>모범 답안 듣기</span>
+          </button>
+        </div>
+
+        <!-- Key Expressions & Vocab Box -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+          <div class="flex items-center gap-1.5 font-bold text-slate-800 text-xs mb-2">
+            <span class="text-amber-500"><i class="fa-solid fa-lightbulb"></i></span>
+            <span>Key Expressions &amp; Vocab (탭하여 듣기)</span>
+          </div>
+          <ul id="vocabList" class="space-y-1.5 text-xs text-slate-700">
+            <!-- Populated by JS -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- 45-Second Voice Recording Module -->
+      <section class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-microphone-lines crimson-text"></i>
+            실전 녹음 및 스피킹 연습
+          </h3>
+          <span id="timerDisplay" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            00:45
+          </span>
+        </div>
+
+        <div class="flex flex-col items-center py-2">
+          <button id="recordBtn" onclick="toggleRecording()" class="w-16 h-16 rounded-full crimson-bg hover:opacity-95 active:scale-95 transition text-white flex items-center justify-center shadow-lg">
+            <i id="recordIcon" class="fa-solid fa-microphone text-2xl"></i>
+          </button>
+          <p id="recordStatus" class="text-xs font-medium text-slate-500 mt-2.5 text-center">
+            마이크 버튼을 눌러 45초 실전 답변을 녹음하세요
+          </p>
+
+          <!-- Live Audio Waveform -->
+          <div id="waveform" class="hidden items-center justify-center gap-1.5 mt-2 h-6">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+          </div>
+        </div>
+
+        <!-- Recorded Audio Playback -->
+        <div id="playbackContainer" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          <div class="text-[11px] font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-play teal-text"></i> 내 녹음 다시 듣기
+          </div>
+          <audio id="audioPlayback" controls class="w-full h-9"></audio>
+        </div>
+
+        <!-- Captured Transcript -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="transcriptInput" class="text-[11px] font-bold text-slate-600">
+              음성 인식 스크립트 (직접 수정·입력 가능)
+            </label>
+            <button onclick="fillSampleError()" class="text-[10.5px] text-[#0d9488] font-bold hover:underline">
+              예시 답변 넣기
+            </button>
+          </div>
+          <textarea id="transcriptInput" rows="3" placeholder="녹음하면 말씀하신 내용이 여기에 자동으로 입력됩니다. 직접 입력 후 분석하기 버튼을 눌러도 됩니다." class="w-full text-xs leading-relaxed p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0d9488]/40 resize-none"></textarea>
+        </div>
+
+        <button id="analyzeBtn" onclick="analyzeSpeech()" class="w-full teal-accent hover:opacity-95 active:scale-[0.98] transition text-white font-bold text-sm py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>답변 분석하기</span>
+        </button>
+
+        <div id="statusBanner" class="hidden text-xs p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800"></div>
+      </section>
+
+      <!-- Analysis & Shadowing Results -->
+      <section id="feedbackSection" class="hidden bg-white border-2 border-[#0d9488]/30 rounded-2xl p-4 shadow-md space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-chart-line teal-text"></i>
+            스피킹 분석 리포트
+          </h3>
+          <span id="scoreBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-teal-50 text-[#0d9488] border border-teal-200">
+            Score: --
+          </span>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 space-y-1">
+          <div class="text-[11px] font-bold text-slate-700">종합 유창성 및 총평</div>
+          <p id="overallFeedback" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <div class="bg-rose-50/70 rounded-xl p-3 space-y-1 border border-rose-100">
+          <div class="text-[11px] font-bold crimson-text flex items-center gap-1">
+            <i class="fa-solid fa-gauge-high"></i> 발음 · 속도 · 억양 코칭
+          </div>
+          <p id="pronunciationTip" class="text-xs text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-pen-to-square crimson-text"></i>
+            교정 문장 (듣고 따라하기)
+          </div>
+          <div id="correctionsList" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <div class="text-center pt-1 pb-2">
+        <p class="text-[11px] font-semibold text-slate-600">
+          <i class="fa-solid fa-bullhorn crimson-text mr-1"></i>
+          Tip: 모델 앤서의 강세와 끊어 읽기에 맞춰 45초 안에 소리 내어 연습하세요!
+        </p>
+        <p id="footerMeta" class="text-[10px] text-slate-400 mt-1 tracking-wide uppercase font-semibold">
+          TOEFL SPEAKING PREP • CARD 1 OF 4
+        </p>
+      </div>
+    </main>
+
+    <!-- Bottom Fixed Navigation Bar -->
+    <nav class="bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 sticky bottom-0 z-30">
+      <button id="prevBtn" onclick="changeCard(-1)" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 active:scale-[0.98] transition flex items-center justify-center gap-1.5 disabled:opacity-40">
+        <i class="fa-solid fa-chevron-left text-[10px]"></i> 이전
+      </button>
+      <span id="navCounter" class="text-xs font-extrabold text-slate-500 px-2">1 / 4</span>
+      <button id="nextBtn" onclick="changeCard(1)" class="flex-1 py-2.5 rounded-xl navy-header text-white font-bold text-xs hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-1.5 disabled:opacity-40">
+        다음 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+      </button>
+    </nav>
+
+    <!-- Settings Modal (Gemini API Key) -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-gear teal-text"></i>
+            오디오 및 AI 설정
+          </h3>
+          <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <label for="apiKeyInput" class="text-xs font-bold text-slate-700 block">
+            Gemini API Key (선택 사항)
+          </label>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            API 키를 입력하면 <strong>Gemini 캐릭터 음성(Kore, Puck 등)</strong>과 정밀 AI 교정을 사용할 수 있습니다. 키가 없어도 기기 내 가장 자연스러운 브라우저 영어 음성으로 자동 재생됩니다.
+          </p>
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy... (브라우저 localStorage에 저장됨)" class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0d9488]/40" />
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
+          <div><strong class="text-slate-800">현재 브라우저 최적 음성:</strong> <span id="detectedVoiceName">탐색 중...</span></div>
+          <div><strong class="text-slate-800">현재 오디오 엔진:</strong> <span id="modalEngineStatus">브라우저 자연스러운 음성</span></div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="clearApiKey()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50">
+            키 삭제
+          </button>
+          <button onclick="saveApiKey()" class="flex-1 py-2.5 rounded-xl teal-accent text-white font-bold text-xs hover:opacity-95 shadow-sm">
+            저장하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Topic Modal -->
+    <div id="customTopicModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-sparkles teal-text"></i>
+            새 주제 만들기 (Custom Topic)
+          </h3>
+          <button onclick="closeCustomTopicModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <label for="customTopicInput" class="text-xs font-bold text-slate-700 block">
+            연습하고 싶은 주제를 입력하세요
+          </label>
+          <input id="customTopicInput" type="text" placeholder="예: Coffee Culture, Smart Homes, Urban Cycling..." class="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0d9488]/40" />
+          <p class="text-[11px] text-slate-500">
+            Gemini API 키가 있으면 AI가 맞춤형 Q8–Q11 세트를 생성하며, 키가 없어도 즉시 연습 가능한 기본 템플릿을 만들어 드립니다.
+          </p>
+        </div>
+
+        <button id="generateTopicBtn" onclick="generateNewDayTopic()" class="w-full teal-accent text-white font-bold text-sm py-3 rounded-xl flex items-center justify-center gap-2 hover:opacity-95 shadow-sm">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>새 주제 세트 생성하기</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DAY 1–5 TOEFL SPEAKING INTERVIEW LIBRARY
+    // =========================================================================
+    const INITIAL_DAYS = [
+      {
+        id: "day1",
+        label: "Day 1",
+        topicEn: "Advertising Strategies",
+        topicKo: "광고 전략 (Advertising)",
+        questions: [
+          {
+            num: "Q8",
+            titleEn: "Q8. Recent Memorable Advertisement",
+            titleKo: "최근 기억에 남는 광고와 그 이유",
+            question: "Thank you for participating in this study. I'd like to ask you some questions about advertising strategies. First, can you think back to a recent advertisement that caught your attention? What product or service was it promoting? What made that advertisement memorable to you?",
+            modelAnswer: "Recently, an ad for the new Apple Watch really caught my attention. What made it so memorable was how it showcased its upgraded battery life and advanced health-tracking features. Instead of just listing specs, the commercial showed real people using it throughout a busy day without needing to charge it. It felt very practical and relatable, which made me want to check it out.",
+            vocab: [
+              { en: "Apple Watch", ko: "애플워치" },
+              { en: "upgraded battery life", ko: "업그레이드된 배터리 수명" },
+              { en: "health-tracking features", ko: "건강 추적 기능" },
+              { en: "practical and relatable", ko: "실용적이고 공감대 형성이 되는" }
+            ]
+          },
+          {
+            num: "Q9",
+            titleEn: "Q9. Most Influential Advertising Channel",
+            titleKo: "가장 영향력 있는 광고 채널과 이유",
+            question: "Okay. Companies advertise their products through various channels, such as social media, pop-ups on websites, and displays on public transportation. Which type of advertising influences your shopping decisions the most? Why?",
+            modelAnswer: "For me, social media advertisements, especially on Instagram and YouTube, influence my shopping decisions the most. Nowadays, people spend a huge amount of time scrolling through these platforms, so it's hard to miss them. Plus, the algorithms are really good at showing me products I’m actually interested in, like tech gadgets or workout gear, which makes it much easier to discover things I genuinely need.",
+            vocab: [
+              { en: "social media advertisements", ko: "소셜 미디어 광고" },
+              { en: "spend a huge amount of time", ko: "엄청난 시간을 보내다" },
+              { en: "algorithms are really good at", ko: "~에 알고리즘이 매우 뛰어나다" },
+              { en: "things I genuinely need", ko: "내가 정말로 필요한 것들" }
+            ]
+          },
+          {
+            num: "Q10",
+            titleEn: "Q10. Helps vs. Harms Consumers",
+            titleKo: "광고는 소비자에게 도움이 되는가, 해가 되는가?",
+            question: "Interesting. Some people think advertising helps consumers find good products, while others believe ads try to make people buy things they don't really need. Do you think advertising generally helps or harms consumers? Why?",
+            modelAnswer: "I believe advertising generally helps consumers. In today's market, there are so many options and new technologies coming out every day. Without ads, it would be really hard to know what’s available to improve our daily lives. So, while some ads can be pushy, they mostly serve as a useful guide that helps us discover helpful products and smart solutions.",
+            vocab: [
+              { en: "generally helps consumers", ko: "소비자들에게 대체로 도움이 된다" },
+              { en: "know what’s available", ko: "어떤 제품이 있는지 알다" },
+              { en: "improve our daily lives", ko: "우리의 일상생활을 개선하다" },
+              { en: "serve as a useful guide", ko: "유용한 안내서 역할을 하다" }
+            ]
+          },
+          {
+            num: "Q11",
+            titleEn: "Q11. Corporate Social Responsibility",
+            titleKo: "기업의 환경·사회적 책임(ESG) 광고와 그 중요성",
+            question: "Good points. Lastly, many companies now advertise that they care about environmental and social issues. How important is it for you that companies show they care about these things? Give reasons for your answer.",
+            modelAnswer: "To be honest, I didn't use to pay much attention to that, but nowadays, I think it’s pretty important. Since big companies have a huge impact on the world, seeing them care about the environment or social issues makes me trust their brand more. Even if it's partly a marketing strategy, it still encourages positive action, so I'm more likely to support companies that show they care.",
+            vocab: [
+              { en: "didn't use to pay much attention", ko: "예전엔 큰 관심을 두지 않았다" },
+              { en: "have a huge impact on the world", ko: "세상에 큰 영향을 미치다" },
+              { en: "makes me trust their brand more", ko: "그들의 브랜드를 더 신뢰하게 만들다" },
+              { en: "encourages positive action", ko: "긍정적인 행동을 유도하다" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "day2",
+        label: "Day 2",
+        topicEn: "Remote Work & Productivity",
+        topicKo: "재택근무와 업무 생산성",
+        questions: [
+          {
+            num: "Q8",
+            titleEn: "Q8. Experience with Remote Work",
+            titleKo: "재택근무 또는 원격 학습 경험과 장점",
+            question: "Thank you for joining this interview on modern work habits. First, have you ever worked or studied remotely from home? What was the biggest advantage you noticed during that experience?",
+            modelAnswer: "Yes, I’ve spent a lot of time working and studying from home over the past few years. The biggest advantage for me was definitely saving time on commuting. Without spending over an hour in traffic every day, I felt much less stressed and could use that extra time to exercise or prepare a healthy breakfast.",
+            vocab: [
+              { en: "saving time on commuting", ko: "출퇴근 시간을 절약하는 것" },
+              { en: "spending over an hour in traffic", ko: "교통체증 속에서 한 시간 이상을 보내다" },
+              { en: "much less stressed", ko: "훨씬 덜 스트레스를 받는" },
+              { en: "extra time", ko: "여유 시간" }
+            ]
+          },
+          {
+            num: "Q9",
+            titleEn: "Q9. Staying Focused at Home",
+            titleKo: "집에서 집중력을 유지하는 방법",
+            question: "Some people find it hard to concentrate at home due to distractions. What strategies or habits help you stay focused when you are working or studying outside a traditional office or classroom?",
+            modelAnswer: "To stay focused at home, I try to create a dedicated workspace away from my bed or TV. I also use the Pomodoro technique, where I focus intensely for 25 minutes and take a short five-minute break. Putting my phone in another room really helps me avoid checking social media unnecessarily.",
+            vocab: [
+              { en: "dedicated workspace", ko: "전용 업무 공간" },
+              { en: "focus intensely", ko: "깊게 집중하다" },
+              { en: "avoid checking social media", ko: "SNS 확인을 피하다" },
+              { en: "unnecessarily", ko: "불필요하게" }
+            ]
+          },
+          {
+            num: "Q10",
+            titleEn: "Q10. Office vs. Hybrid Work",
+            titleKo: "전면 출근 vs 하이브리드 근무 선호도",
+            question: "Companies are debating whether to require employees to return to the office full-time or offer a hybrid model. Which arrangement do you think works better for most people? Why?",
+            modelAnswer: "I strongly believe a hybrid model works best for most people. Working from home a few days a week boosts individual productivity and work-life balance, while going into the office twice a week keeps teamwork strong. In-person meetings are still great for brainstorming and building relationships with coworkers.",
+            vocab: [
+              { en: "hybrid model", ko: "하이브리드 근무제" },
+              { en: "boosts individual productivity", ko: "개인 생산성을 높이다" },
+              { en: "work-life balance", ko: "일과 삶의 균형" },
+              { en: "building relationships", ko: "관계를 구축하다" }
+            ]
+          },
+          {
+            num: "Q11",
+            titleEn: "Q11. Future of Remote Collaboration",
+            titleKo: "미래의 원격 협업과 회사 문화",
+            question: "Lastly, how do you think remote work will affect company culture and employee loyalty in the future? Give reasons for your answer.",
+            modelAnswer: "To be honest, it might be harder to build a tight-knit company culture if people never meet face to face. However, companies that invest in flexible schedules and trust their employees often earn stronger loyalty in return. When workers feel respected and trusted, they tend to stay longer and work harder.",
+            vocab: [
+              { en: "tight-knit company culture", ko: "끈끈한 기업 문화" },
+              { en: "meet face to face", ko: "직접 대면해서 만나다" },
+              { en: "earn stronger loyalty", ko: "더 강한 충성도를 얻다" },
+              { en: "in return", ko: "그 보답으로" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "day3",
+        label: "Day 3",
+        topicEn: "AI & Education",
+        topicKo: "인공지능(AI)과 교육",
+        questions: [
+          {
+            num: "Q8",
+            titleEn: "Q8. Useful AI Tool for Learning",
+            titleKo: "학습에 도움이 되었던 AI 도구나 앱",
+            question: "Thanks for talking about AI and education today. First, have you used any AI tool or app to help you learn something new recently? How did it make studying easier for you?",
+            modelAnswer: "Yes, I regularly use AI language tools to practice my English speaking and writing. What I love most is that I can ask follow-up questions anytime and get instant, personalized feedback. It feels like having a patient private tutor right in my pocket whenever I need help.",
+            vocab: [
+              { en: "ask follow-up questions", ko: "후속 질문을 하다" },
+              { en: "instant, personalized feedback", ko: "즉각적인 맞춤형 피드백" },
+              { en: "patient private tutor", ko: "인내심 있는 개인 과외 선생님" },
+              { en: "right in my pocket", ko: "내 주머니 속에 바로" }
+            ]
+          },
+          {
+            num: "Q9",
+            titleEn: "Q9. Online AI vs. Human Teachers",
+            titleKo: "AI 튜터 vs 인간 교사",
+            question: "AI tutors can explain concepts at any hour, while human teachers offer emotional support and mentorship. Which aspect do you think matters more for students? Why?",
+            modelAnswer: "I believe human teachers matter much more for emotional support and motivation. AI is amazing at breaking down difficult facts or generating practice quizzes, so it makes a great assistant. Still, students need real teachers who understand their struggles and inspire them to keep going.",
+            vocab: [
+              { en: "emotional support", ko: "정서적 지지" },
+              { en: "breaking down difficult facts", ko: "어려운 개념을 쉽게 풀다" },
+              { en: "great assistant", ko: "훌륭한 보조 도구" },
+              { en: "inspire them to keep going", ko: "계속 나아가도록 영감을 주다" }
+            ]
+          },
+          {
+            num: "Q10",
+            titleEn: "Q10. Should Schools Allow AI?",
+            titleKo: "학교에서 AI 사용 허용 여부",
+            question: "Some educators worry that AI makes students lazy, while others think banning it is unrealistic. Do you think schools should teach students how to use AI responsibly? Explain your view.",
+            modelAnswer: "I definitely think schools should teach students how to use AI responsibly rather than banning it. Since AI is already part of the modern workplace, avoiding it won't prepare students for the future. If teachers show kids how to fact-check and use AI to brainstorm, it becomes a powerful learning tool.",
+            vocab: [
+              { en: "use AI responsibly", ko: "책임감 있게 AI를 사용하다" },
+              { en: "modern workplace", ko: "현대 직장 환경" },
+              { en: "fact-check", ko: "사실 확인하다" },
+              { en: "powerful learning tool", ko: "강력한 학습 도구" }
+            ]
+          },
+          {
+            num: "Q11",
+            titleEn: "Q11. Future Skills in an AI World",
+            titleKo: "AI 시대에 가장 중요한 미래 역량",
+            question: "Lastly, as AI gets better at routine tasks, what human skills will become most valuable in the future? Give reasons for your answer.",
+            modelAnswer: "In an AI-driven world, creativity, critical thinking, and strong communication skills will become the most valuable. AI can process data in seconds, but it still relies on humans to ask the right questions and make ethical judgments. People who can collaborate well and empathize with others will always stand out.",
+            vocab: [
+              { en: "critical thinking", ko: "비판적 사고력" },
+              { en: "ethical judgments", ko: "윤리적 판단" },
+              { en: "collaborate well", ko: "협업을 잘하다" },
+              { en: "empathize with others", ko: "타인에게 공감하다" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "day4",
+        label: "Day 4",
+        topicEn: "Healthy Lifestyle & Fitness",
+        topicKo: "건강한 라이프스타일과 운동",
+        questions: [
+          {
+            num: "Q8",
+            titleEn: "Q8. Favorite Way to Stay Active",
+            titleKo: "평소 즐겨 하는 건강 관리 및 운동 방법",
+            question: "Welcome to our interview on health and fitness. First, what is your favorite way to stay physically active during a busy week? Why do you enjoy that activity?",
+            modelAnswer: "My favorite way to stay active is going for a brisk 30-minute walk outdoors after dinner. It doesn't require any fancy equipment or a gym membership, which makes it super easy to stick with. Plus, listening to music or a podcast while walking really helps me clear my head after a long day.",
+            vocab: [
+              { en: "brisk 30-minute walk", ko: "30분간 빠르게 걷기" },
+              { en: "stick with", ko: "꾸준히 지속하다" },
+              { en: "clear my head", ko: "머리를 식히다" },
+              { en: "fancy equipment", ko: "고급 장비" }
+            ]
+          },
+          {
+            num: "Q9",
+            titleEn: "Q9. Diet vs. Exercise",
+            titleKo: "건강 유지에 식단 vs 운동 중 더 중요한 것",
+            question: "People often debate whether healthy eating or regular exercise has a bigger impact on overall health. Which one do you focus on more in your daily life? Why?",
+            modelAnswer: "Personally, I focus a bit more on healthy eating because it directly affects my energy levels every single day. Even if I work out for an hour, eating heavy fast food afterward leaves me feeling sluggish. Preparing balanced meals with plenty of vegetables gives me steady focus throughout the day.",
+            vocab: [
+              { en: "energy levels", ko: "에너지 수준" },
+              { en: "feeling sluggish", ko: "나른하고 무기력해지는" },
+              { en: "balanced meals", ko: "균형 잡힌 식사" },
+              { en: "steady focus", ko: "꾸준한 집중력" }
+            ]
+          },
+          {
+            num: "Q10",
+            titleEn: "Q10. Fitness Apps & Smartwatches",
+            titleKo: "피트니스 앱·스마트워치의 동기부여 효과",
+            question: "Many people use smartwatches and fitness apps to track their steps and sleep. Do you think these devices genuinely help people stay healthier? Explain your view.",
+            modelAnswer: "I think fitness trackers genuinely help a lot of people build healthier habits. Seeing your daily step count or sleep score creates a sense of accountability and small wins. It turns exercise into a fun personal challenge, encouraging you to take the stairs instead of the elevator.",
+            vocab: [
+              { en: "build healthier habits", ko: "더 건강한 습관을 기르다" },
+              { en: "sense of accountability", ko: "책임감/의식" },
+              { en: "small wins", ko: "작은 성취감" },
+              { en: "personal challenge", ko: "개인적인 도전" }
+            ]
+          },
+          {
+            num: "Q11",
+            titleEn: "Q11. Prioritizing Mental Health",
+            titleKo: "바쁜 일상 속 정신 건강 관리의 중요성",
+            question: "Lastly, how important is it for companies and schools to support mental health alongside physical fitness? Give reasons for your answer.",
+            modelAnswer: "Supporting mental health is just as important as physical health, if not more so. When people are constantly stressed or burned out, their bodies eventually suffer too. Offering flexible hours, counseling resources, or simply encouraging real rest helps everyone stay happier and more productive in the long run.",
+            vocab: [
+              { en: "burned out", ko: "번아웃된/지친" },
+              { en: "eventually suffer", ko: "결국 영향을 받다" },
+              { en: "counseling resources", ko: "상담 지원" },
+              { en: "in the long run", ko: "장기적으로 보면" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "day5",
+        label: "Day 5",
+        topicEn: "Sustainable Travel",
+        topicKo: "지속 가능한 여행",
+        questions: [
+          {
+            num: "Q8",
+            titleEn: "Q8. Memorable Eco-Friendly Trip",
+            titleKo: "기억에 남는 여행지와 현지 경험",
+            question: "Let's talk about sustainable travel. First, can you describe a memorable trip you took where you enjoyed nature or local culture? What made that experience stand out?",
+            modelAnswer: "One of my favorite trips was visiting Jeju Island and walking along the scenic coastal trails. What really stood out to me was how clean the beaches were and how much effort locals put into protecting nature. Exploring on foot let me slow down and appreciate the scenery far more than rushing in a car.",
+            vocab: [
+              { en: "coastal trails", ko: "해안 산책로" },
+              { en: "stood out to me", ko: "유독 기억에 남다" },
+              { en: "slow down", ko: "속도를 늦추고 여유를 갖다" },
+              { en: "appreciate the scenery", ko: "풍경을 감상하다" }
+            ]
+          },
+          {
+            num: "Q9",
+            titleEn: "Q9. Popular Spots vs. Quiet Destinations",
+            titleKo: "유명 관광지 vs 한적한 여행지",
+            question: "Many famous tourist cities struggle with overcrowding. Do you prefer visiting well-known landmarks or quieter, less crowded destinations? Why?",
+            modelAnswer: "I definitely prefer quieter, less crowded destinations whenever possible. While famous landmarks are impressive, standing in long lines and pushing through crowds can feel exhausting. Visiting smaller towns lets me relax, enjoy authentic local food, and support small family-owned businesses.",
+            vocab: [
+              { en: "overcrowding", ko: "과밀/혼잡" },
+              { en: "pushing through crowds", ko: "인파를 헤치며 지나다" },
+              { en: "authentic local food", ko: "진짜 현지 음식" },
+              { en: "family-owned businesses", ko: "가족 운영 가게" }
+            ]
+          },
+          {
+            num: "Q10",
+            titleEn: "Q10. Impact of Eco-Tourism",
+            titleKo: "친환경 여행이 지역 사회에 미치는 영향",
+            question: "Some travelers try to reduce their carbon footprint by taking trains and staying in green hotels. Do you think individual eco-friendly travel choices make a real difference?",
+            modelAnswer: "Yes, I believe individual choices really add up over time. When more travelers demand greener hotels and public transport options, the tourism industry responds by improving them. Even simple habits like skipping daily towel changes and using a reusable bottle help cut down unnecessary waste.",
+            vocab: [
+              { en: "carbon footprint", ko: "탄소 발자국" },
+              { en: "add up over time", ko: "시간이 지남에 따라 쌓이다" },
+              { en: "tourism industry", ko: "관광 산업" },
+              { en: "cut down unnecessary waste", ko: "불필요한 쓰레기를 줄이다" }
+            ]
+          },
+          {
+            num: "Q11",
+            titleEn: "Q11. Balancing Tourism & Conservation",
+            titleKo: "관광 수익과 자연 보호의 균형",
+            question: "Lastly, how can popular destinations balance welcoming international tourists with protecting their environment for future generations? Give reasons.",
+            modelAnswer: "The smartest approach is setting gentle visitor limits and promoting off-peak travel. For example, charging a small conservation fee that goes directly toward trail maintenance keeps nature clean without shutting tourists out. That way, local economies stay strong and future generations can enjoy the same beauty.",
+            vocab: [
+              { en: "visitor limits", ko: "방문객 수 제한" },
+              { en: "off-peak travel", ko: "비수기 여행" },
+              { en: "conservation fee", ko: "환경 보전 비용" },
+              { en: "future generations", ko: "미래 세대" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APP STATE & STORAGE
+    // =========================================================================
+    const API_KEY_STORAGE = "toefl_gemini_api_key";
+    let days = [...INITIAL_DAYS];
+    let currentDayIndex = 0;
+    let currentCardIndex = 0;
+    let selectedVoice = "Kore";
+    let speechRate = 1.0;
+    let isBlurred = false;
+
+    // Audio state & cache
+    const ttsCache = new Map();
+    let currentAudioEl = null;
+    let activeSpeakBtnId = null;
+    let activeUtterance = null;
+    let fallbackTimer = null;
+    let speakDelayTimer = null;
+
+    // Recording & Speech Recognition state
+    let isRecording = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recognition = null;
+    let timerInterval = null;
+    let remainingSeconds = 45;
+
+    function getApiKey() {
+      return (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+    }
+
+    function currentDay() {
+      return days[currentDayIndex];
+    }
+
+    function currentQuestion() {
+      return currentDay().questions[currentCardIndex];
+    }
+
+    // =========================================================================
+    // 3. DUAL-ENGINE AUDIO (GEMINI TTS + NATURAL BROWSER FALLBACK)
+    // =========================================================================
+    function updateEngineStatusUI(usingGemini = null) {
+      const pillText = document.getElementById("engineStatusText");
+      const modalStatus = document.getElementById("modalEngineStatus");
+      const bestVoice = getBestEnglishVoice();
+      document.getElementById("detectedVoiceName").textContent = bestVoice ? `${bestVoice.name} (${bestVoice.lang})` : "기본 영어 음성";
+
+      const isGemini = usingGemini !== null ? usingGemini : Boolean(getApiKey());
+      if (isGemini) {
+        pillText.textContent = "Gemini 캐릭터 음성 사용 중";
+        modalStatus.textContent = `Gemini 캐릭터 음성 (${selectedVoice})`;
+      } else {
+        pillText.textContent = "브라우저 자연스러운 음성 사용 중";
+        modalStatus.textContent = "브라우저 자연스러운 음성 (API 키 없음)";
+      }
+    }
+
+    function getBestEnglishVoice() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      if (!voices.length) return null;
+
+      // Ranked priority for natural-sounding English voices across Chrome/Safari/Edge/macOS/iOS
+      const priorityPatterns = [
+        /Google US English/i,
+        /Microsoft Aria Online \(Natural\)/i,
+        /Microsoft Jenny Online \(Natural\)/i,
+        /Microsoft Guy Online \(Natural\)/i,
+        /Natural/i,
+        /Samantha/i,
+        /Aaron/i,
+        /Nicky/i,
+        /Daniel/i,
+        /Enhanced/i,
+        /Premium/i,
+        /Alex/i,
+        /en-US/i,
+        /^en[-_]/i
+      ];
+
+      for (const pattern of priorityPatterns) {
+        const match = voices.find(v => pattern.test(v.name) || pattern.test(v.lang));
+        if (match) return match;
+      }
+      return voices[0] || null;
+    }
+
+    function onVoiceChange(voice) {
+      selectedVoice = voice;
+      updateEngineStatusUI();
+    }
+
+    function setRate(rate) {
+      speechRate = rate;
+      document.querySelectorAll(".rate-btn").forEach(btn => {
+        if (parseFloat(btn.dataset.rate) === rate) {
+          btn.className = "rate-btn px-2 py-0.5 rounded-full bg-[#0d9488] text-white transition";
+        } else {
+          btn.className = "rate-btn px-2 py-0.5 rounded-full text-slate-300 transition";
+        }
+      });
+      if (currentAudioEl && !currentAudioEl.paused) {
+        currentAudioEl.playbackRate = speechRate;
+      }
+    }
+
+    function stopAllAudio() {
+      if (speakDelayTimer) {
+        clearTimeout(speakDelayTimer);
+        speakDelayTimer = null;
+      }
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      if (currentAudioEl) {
+        currentAudioEl.pause();
+        currentAudioEl.currentTime = 0;
+        currentAudioEl = null;
+      }
+      activeUtterance = null;
+      if (window.speechSynthesis) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+      if (activeSpeakBtnId) {
+        const btn = document.getElementById(activeSpeakBtnId);
+        if (btn && btn.dataset.origHtml) {
+          btn.innerHTML = btn.dataset.origHtml;
+        }
+        activeSpeakBtnId = null;
+      }
+    }
+
+    function setBtnPlaying(btnId, loading = false) {
+      if (!btnId) return;
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.innerHTML = loading
+        ? `<i class="fa-solid fa-spinner fa-spin"></i><span>음성 생성 중...</span>`
+        : `<i class="fa-solid fa-wave-square animate-pulse"></i><span>재생 중 (탭하여 정지)</span>`;
+      activeSpeakBtnId = btnId;
+    }
+
+    function setAudioStatus(msg, isError = false) {
+      const bar = document.getElementById("audioStatusBar");
+      if (!bar) return;
+      bar.textContent = msg;
+      bar.className = isError
+        ? "flex-1 text-[10px] text-rose-300 truncate text-right font-bold"
+        : "flex-1 text-[10px] text-teal-200 truncate text-right font-medium";
+    }
+
+    function runAudioTest() {
+      playAudio("Audio test. One, two, three. Can you hear me clearly?", "audioTestBtn");
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = window.atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16, sampleRate) {
+      const numChannels = 1;
+      const bytesPerSample = 2;
+      const blockAlign = numChannels * bytesPerSample;
+      const byteRate = sampleRate * blockAlign;
+      const dataSize = pcm16.length * bytesPerSample;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true); // 16-bit
+      writeString(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([view], { type: "audio/wav" });
+    }
+
+    async function fetchGeminiTtsUrl(text, voiceName, apiKey) {
+      const cacheKey = `${voiceName}::${text}`;
+      if (ttsCache.has(cacheKey)) {
+        return ttsCache.get(cacheKey);
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const payload = {
+        contents: [{ parts: [{ text: `Read naturally and clearly like a friendly native English TOEFL interviewer: ${text}` }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName }
+            }
+          }
+        }
+      };
+
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        let errDetail = `HTTP ${res.status}`;
+        try {
+          const errJson = await res.json();
+          if (errJson?.error?.message) errDetail += ` (${errJson.error.message})`;
+        } catch (_) {}
+        throw new Error(`TTS ${errDetail}`);
+      }
+      const data = await res.json();
+      const part = data?.candidates?.[0]?.content?.parts?.[0];
+      const audioData = part?.inlineData?.data;
+      const mimeType = part?.inlineData?.mimeType || "audio/L16;rate=24000";
+
+      if (!audioData || !mimeType.startsWith("audio/")) {
+        throw new Error("Invalid audio response");
+      }
+
+      const rateMatch = mimeType.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+      const pcmData = base64ToArrayBuffer(audioData);
+      const pcm16 = new Int16Array(pcmData);
+      const wavBlob = pcmToWav(pcm16, sampleRate);
+      const url = URL.createObjectURL(wavBlob);
+      ttsCache.set(cacheKey, url);
+      return url;
+    }
+
+    function playBrowserFallback(text, btnId) {
+      updateEngineStatusUI(false);
+
+      if (!("speechSynthesis" in window)) {
+        setAudioStatus("에러: 이 브라우저는 음성 합성(speechSynthesis)을 지원하지 않습니다.", true);
+        showBanner("이 브라우저는 기본 음성 재생을 지원하지 않습니다. Chrome 또는 Safari로 열어주세요.", "error");
+        stopAllAudio();
+        return;
+      }
+
+      try {
+        // 이미 재생 중이거나 대기 중인 음성이 있을 때만 cancel() 호출 (canceled 자가 충돌 방지)
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+        window.speechSynthesis.resume();
+
+        const cleaned = text.replace(/\s+/g, " ").replace(/[’‘]/g, "'").trim();
+        const utterance = new SpeechSynthesisUtterance(cleaned);
+        utterance.lang = "en-US";
+        utterance.rate = speechRate;
+
+        const voice = getBestEnglishVoice();
+        if (voice) {
+          utterance.voice = voice;
+          setAudioStatus(`재생 준비: ${voice.name}`);
+        } else {
+          setAudioStatus("재생 준비: 기본 영어 음성 (en-US)");
+        }
+
+        activeUtterance = utterance;
+        setBtnPlaying(btnId, false);
+
+        utterance.onstart = () => {
+          setAudioStatus(`재생 중... (${voice ? voice.name : "en-US"})`);
+        };
+        utterance.onend = () => {
+          setAudioStatus("재생 완료");
+          stopAllAudio();
+        };
+        utterance.onerror = (e) => {
+          const errCode = e && e.error ? e.error : "unknown";
+          if (errCode === "canceled" || errCode === "interrupted") {
+            setAudioStatus("이전 재생 취소됨 (다시 눌러주세요)");
+            return;
+          }
+          setAudioStatus(`오디오 에러: ${errCode}`, true);
+          showBanner(`음성 재생 오류 (${errCode}): 현재 미리보기 창이 오디오를 차단 중일 수 있습니다. 파일을 다운로드해 Safari/Chrome에서 직접 열어주세요.`, "error");
+          stopAllAudio();
+        };
+
+        // 즉시 speak() 호출 (사용자 클릭 제스처 컨텍스트 유지)
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        setAudioStatus(`예외 발생: ${err.message}`, true);
+        showBanner("음성 재생 중 오류가 발생했습니다.", "error");
+        stopAllAudio();
+      }
+    }
+
+    // =========================================================================
+    // 4. CORE UI RENDERING & AUDIO CONTROLLER
+    // =========================================================================
+    function showBanner(msg, type = "warn") {
+      const banner = document.getElementById("statusBanner");
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.className = type === "error"
+        ? "text-xs p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"
+        : "text-xs p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800";
+      banner.classList.remove("hidden");
+    }
+
+    function renderDaySelector() {
+      const bar = document.getElementById("daySelectorBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+      days.forEach((d, idx) => {
+        const btn = document.createElement("button");
+        btn.onclick = () => selectDay(idx);
+        btn.className = idx === currentDayIndex
+          ? "shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-[#0d9488] text-white shadow-sm transition"
+          : "shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-700/80 text-slate-200 hover:bg-slate-600 transition";
+        btn.textContent = d.label;
+        bar.appendChild(btn);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.onclick = openCustomTopicModal;
+      addBtn.className = "shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-teal-300 border border-dashed border-teal-400/60 hover:bg-slate-700 transition";
+      addBtn.innerHTML = `<i class="fa-solid fa-plus mr-1"></i>새 주제`;
+      bar.appendChild(addBtn);
+    }
+
+    function renderCard() {
+      const day = currentDay();
+      const q = currentQuestion();
+      const total = day.questions.length;
+
+      document.getElementById("topicBadge").textContent = day.topicKo;
+      document.getElementById("questionTitleEn").textContent = q.titleEn;
+      document.getElementById("questionTitleKo").textContent = q.titleKo;
+      document.getElementById("cardBadge").textContent = `CARD 0${currentCardIndex + 1} / 0${total}`;
+      document.getElementById("questionScript").textContent = `"${q.question}"`;
+      document.getElementById("modelAnswerText").textContent = `"${q.modelAnswer}"`;
+      document.getElementById("navCounter").textContent = `${currentCardIndex + 1} / ${total}`;
+      document.getElementById("footerMeta").textContent = `TOEFL SPEAKING PREP • CARD ${currentCardIndex + 1} OF ${total}`;
+
+      document.getElementById("prevBtn").disabled = currentCardIndex === 0;
+      document.getElementById("nextBtn").disabled = currentCardIndex === total - 1;
+
+      // Reset blur state
+      isBlurred = false;
+      const ansEl = document.getElementById("modelAnswerText");
+      ansEl.classList.remove("blur-sm", "select-none");
+      document.getElementById("toggleBlurBtn").innerHTML = `<i class="fa-solid fa-eye-slash text-[10px]"></i> 가리기`;
+
+      // Render vocab list
+      const vocabList = document.getElementById("vocabList");
+      vocabList.innerHTML = "";
+      (q.vocab || []).forEach((v, idx) => {
+        const li = document.createElement("li");
+        const btnId = `vocabBtn_${idx}`;
+        const btn = document.createElement("button");
+        btn.id = btnId;
+        btn.type = "button";
+        btn.className = "w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white hover:bg-teal-50/70 border border-slate-200/70 transition";
+        btn.innerHTML = `
+          <span><strong class="text-slate-800">${v.en}</strong> <span class="text-slate-500">(${v.ko})</span></span>
+          <i class="fa-solid fa-volume-high text-[10px] text-[#0d9488] shrink-0"></i>
+        `;
+        btn.addEventListener("click", () => playAudio(v.en, btnId));
+        li.appendChild(btn);
+        vocabList.appendChild(li);
+      });
+
+      renderDaySelector();
+    }
+
+    function selectDay(idx) {
+      stopAllAudio();
+      if (isRecording) stopRecording();
+      currentDayIndex = idx;
+      currentCardIndex = 0;
+      document.getElementById("feedbackSection").classList.add("hidden");
+      document.getElementById("statusBanner").classList.add("hidden");
+      document.getElementById("transcriptInput").value = "";
+      renderCard();
+    }
+
+    function changeCard(delta) {
+      stopAllAudio();
+      if (isRecording) stopRecording();
+      const next = currentCardIndex + delta;
+      const total = currentDay().questions.length;
+      if (next >= 0 && next < total) {
+        currentCardIndex = next;
+        document.getElementById("feedbackSection").classList.add("hidden");
+        document.getElementById("statusBanner").classList.add("hidden");
+        document.getElementById("transcriptInput").value = "";
+        renderCard();
+      }
+    }
+
+    function toggleAnswerBlur() {
+      isBlurred = !isBlurred;
+      const ansEl = document.getElementById("modelAnswerText");
+      const btn = document.getElementById("toggleBlurBtn");
+      if (isBlurred) {
+        ansEl.classList.add("blur-sm", "select-none");
+        btn.innerHTML = `<i class="fa-solid fa-eye text-[10px]"></i> 보기`;
+      } else {
+        ansEl.classList.remove("blur-sm", "select-none");
+        btn.innerHTML = `<i class="fa-solid fa-eye-slash text-[10px]"></i> 가리기`;
+      }
+    }
+
+    async function playAudio(text, btnId) {
+      if (activeSpeakBtnId === btnId) {
+        stopAllAudio();
+        return;
+      }
+      stopAllAudio();
+      document.getElementById("statusBanner").classList.add("hidden");
+
+      const apiKey = getApiKey();
+      if (apiKey) {
+        const cacheKey = `${selectedVoice}::${text}`;
+        // 1. 이미 캐시된 음성이 있으면 await 없이 클릭 즉시 바로 재생 (모바일 차단 방지)
+        if (ttsCache.has(cacheKey)) {
+          const cachedUrl = ttsCache.get(cacheKey);
+          const audio = new Audio(cachedUrl);
+          audio.playsInline = true;
+          audio.playbackRate = speechRate;
+          currentAudioEl = audio;
+          updateEngineStatusUI(true);
+          setBtnPlaying(btnId, false);
+          setAudioStatus(`Gemini 재생 중... (${selectedVoice})`);
+          audio.onended = () => {
+            setAudioStatus("Gemini 재생 완료");
+            stopAllAudio();
+          };
+          audio.play().catch(() => {
+            showDirectAudioFallback(cachedUrl);
+          });
+          return;
+        }
+
+        try {
+          setBtnPlaying(btnId, true);
+          setAudioStatus(`Gemini TTS 요청 중... (${selectedVoice})`);
+
+          const url = await fetchGeminiTtsUrl(text, selectedVoice, apiKey);
+          const audio = new Audio(url);
+          audio.playsInline = true;
+          audio.playbackRate = speechRate;
+          currentAudioEl = audio;
+          updateEngineStatusUI(true);
+          setBtnPlaying(btnId, false);
+          setAudioStatus(`Gemini 재생 중... (${selectedVoice})`);
+          audio.onended = () => {
+            setAudioStatus("Gemini 재생 완료");
+            stopAllAudio();
+          };
+          audio.onerror = () => {
+            setAudioStatus("Gemini 오디오 재생 실패", true);
+            showDirectAudioFallback(url);
+          };
+
+          try {
+            await audio.play();
+          } catch (_) {
+            // 자동 재생 차단 시, 버튼을 다시 눌러 즉시 재생되게 캐시 유지 및 안내
+            setAudioStatus("음성 준비 완료! 같은 버튼을 한 번 더 눌러주세요.", true);
+            showBanner("음성 생성이 완료되었습니다! 모바일 보안 정책상 같은 버튼을 한 번 더 누르시면 바로 재생됩니다.", "warn");
+            if (activeSpeakBtnId) {
+              const btn = document.getElementById(activeSpeakBtnId);
+              if (btn && btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+              activeSpeakBtnId = null;
+            }
+          }
+          return;
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          setAudioStatus(`Gemini 오류: ${msg}`, true);
+          showBanner(`Gemini TTS 호출 실패 (${msg}) — API 키가 올바른지 확인해주세요.`, "error");
+          stopAllAudio();
+          return;
+        }
+      }
+
+      // API 키가 없을 때 브라우저 기본 음성 안내
+      setAudioStatus("API 키 없음 → 브라우저 기본 음성으로 재생");
+      playBrowserFallback(text, btnId);
+    }
+
+    function showDirectAudioFallback(url) {
+      const banner = document.getElementById("statusBanner");
+      if (!banner) return;
+      banner.className = "text-xs p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 space-y-1.5";
+      banner.innerHTML = `
+        <div class="font-bold">아래 재생 버튼을 직접 눌러 들어보세요:</div>
+        <audio src="${url}" controls class="w-full h-9"></audio>
+      `;
+      banner.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 5. RECORDING & SPEECH RECOGNITION
+    // =========================================================================
+    async function toggleRecording() {
+      if (isRecording) {
+        stopRecording();
+        return;
+      }
+      stopAllAudio();
+      document.getElementById("statusBanner").classList.add("hidden");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner("이 환경에서는 마이크 녹음을 지원하지 않습니다. 아래 입력창에 직접 텍스트를 입력하거나 '예시 답변 넣기'를 사용하세요.");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        // iOS/Safari는 webm 미지원 -> 브라우저가 지원하는 최적의 포맷 자동 선택
+        let mimeType = "";
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
+          if (MediaRecorder.isTypeSupported("audio/mp4")) mimeType = "audio/mp4";
+          else if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mimeType = "audio/webm;codecs=opus";
+          else if (MediaRecorder.isTypeSupported("audio/webm")) mimeType = "audio/webm";
+        }
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          const finalType = mediaRecorder.mimeType || mimeType || "audio/mp4";
+          const blob = new Blob(audioChunks, { type: finalType });
+          const audioUrl = URL.createObjectURL(blob);
+          const audioEl = document.getElementById("audioPlayback");
+          audioEl.src = audioUrl;
+          audioEl.load();
+          document.getElementById("playbackContainer").classList.remove("hidden");
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+
+        // Start Web Speech Recognition if available
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          recognition = new SpeechRec();
+          recognition.lang = "en-US";
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          const baseText = "";
+          recognition.onresult = event => {
+            let finalStr = baseText;
+            for (let i = 0; i < event.results.length; i++) {
+              finalStr += event.results[i][0].transcript + " ";
+            }
+            document.getElementById("transcriptInput").value = finalStr.trim();
+          };
+          recognition.start();
+        }
+
+        isRecording = true;
+        remainingSeconds = 45;
+        document.getElementById("timerDisplay").textContent = "00:45";
+        document.getElementById("recordBtn").classList.add("recording-ring");
+        document.getElementById("recordIcon").className = "fa-solid fa-stop text-xl";
+        document.getElementById("recordStatus").textContent = "녹음 중입니다... 자유롭게 답변을 말씀하세요.";
+        document.getElementById("waveform").classList.remove("hidden");
+        document.getElementById("waveform").classList.add("flex");
+
+        timerInterval = setInterval(() => {
+          remainingSeconds--;
+          const s = String(Math.max(0, remainingSeconds)).padStart(2, "0");
+          document.getElementById("timerDisplay").textContent = `00:${s}`;
+          if (remainingSeconds <= 0) stopRecording();
+        }, 1000);
+      } catch (err) {
+        showBanner("마이크 권한이 거부되었거나 사용할 수 없습니다. 브라우저 권한을 확인해주세요.", "error");
+      }
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      clearInterval(timerInterval);
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      if (recognition) {
+        try { recognition.stop(); } catch (_) {}
+        recognition = null;
+      }
+      document.getElementById("recordBtn").classList.remove("recording-ring");
+      document.getElementById("recordIcon").className = "fa-solid fa-microphone text-2xl";
+      document.getElementById("recordStatus").textContent = "녹음 완료! 아래 '답변 분석하기'를 눌러 피드백을 확인하세요.";
+      document.getElementById("waveform").classList.add("hidden");
+      document.getElementById("waveform").classList.remove("flex");
+    }
+
+    function fillSampleError() {
+      document.getElementById("transcriptInput").value =
+        "I think recent most memorable advertisement is Apple Watch. The newer version Apple Watch have a various technique and very powerful battery. It's very good advertisements I think.";
+    }
+
+    // =========================================================================
+    // 6. ANALYSIS (GEMINI API + SMART LOCAL FALLBACK)
+    // =========================================================================
+    function buildLocalAnalysis(userText, q) {
+      const userWords = userText.toLowerCase().match(/[a-z']+/g) || [];
+      const modelWords = q.modelAnswer.toLowerCase().match(/[a-z']+/g) || [];
+      const modelSet = new Set(modelWords.filter(w => w.length > 3));
+      const matched = [...new Set(userWords.filter(w => modelSet.has(w)))];
+      const wordCount = userWords.length;
+      const ratio = modelSet.size ? Math.round((matched.length / Math.min(modelSet.size, 12)) * 100) : 50;
+      const clampedScore = Math.max(55, Math.min(95, 50 + Math.round(ratio * 0.45)));
+
+      const sentences = q.modelAnswer.split(/(?<=\.)\s+/).filter(Boolean);
+      const corrections = sentences.slice(0, 2).map((sent, idx) => ({
+        original: idx === 0
+          ? userText.split(/[.!?]/)[0]?.trim() || userText.slice(0, 60)
+          : "핵심 어휘 및 연결어 보강",
+        corrected: sent,
+        reason: idx === 0
+          ? "자연스러운 도입부 어순과 관사 사용을 모범 답안과 비교해 따라 읽어보세요."
+          : "구체적인 이유와 핵심 표현을 덧붙이면 유창성과 전달력이 한층 높아집니다."
+      }));
+
+      return {
+        score: `${clampedScore} / 100`,
+        overallFeedback: `총 ${wordCount}단어를 말씀하셨으며, 모범 답안의 핵심 키워드 중 ${matched.length}개(${matched.slice(0, 4).join(", ") || "기초 어휘"})를 잘 포함하셨습니다. 아래 교정 문장을 소리 내어 따라 읽어보세요.`,
+        pronunciationTip: "내용어(명사·동사·형용사)를 조금 더 강하고 길게 발음하고, 문장 끝에서는 억양을 자연스럽게 내려보세요. 상단 0.85x 속도로 쉐도잉하면 매우 효과적입니다.",
+        corrections
+      };
+    }
+
+    async function analyzeSpeech() {
+      const userText = document.getElementById("transcriptInput").value.trim();
+      if (!userText) {
+        showBanner("분석할 답변 내용이 없습니다. 녹음을 진행하거나 텍스트를 입력해주세요.");
+        return;
+      }
+
+      const btn = document.getElementById("analyzeBtn");
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>분석 중...</span>`;
+      document.getElementById("statusBanner").classList.add("hidden");
+
+      const q = currentQuestion();
+      const apiKey = getApiKey();
+
+      if (apiKey) {
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const prompt = `You are a supportive TOEFL Speaking coach. Compare the student's transcript to the Question and Model Answer. Return strictly valid JSON with Korean feedback and exact English corrected sentences.\n\nQuestion: ${q.question}\nModel Answer: ${q.modelAnswer}\nStudent Transcript: ${userText}`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  score: { type: "STRING" },
+                  overallFeedback: { type: "STRING" },
+                  pronunciationTip: { type: "STRING" },
+                  corrections: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        original: { type: "STRING" },
+                        corrected: { type: "STRING" },
+                        reason: { type: "STRING" }
+                      },
+                      required: ["original", "corrected", "reason"]
+                    }
+                  }
+                },
+                required: ["score", "overallFeedback", "pronunciationTip", "corrections"]
+              }
+            }
+          };
+
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("API error");
+          const data = await res.json();
+          const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!jsonText) throw new Error("Empty");
+          renderFeedback(JSON.parse(jsonText));
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          return;
+        } catch (_) {
+          // Fall through to local smart analysis
+        }
+      }
+
+      renderFeedback(buildLocalAnalysis(userText, q));
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+
+    function renderFeedback(result) {
+      document.getElementById("scoreBadge").textContent = `Score: ${result.score}`;
+      document.getElementById("overallFeedback").textContent = result.overallFeedback;
+      document.getElementById("pronunciationTip").textContent = result.pronunciationTip;
+
+      const list = document.getElementById("correctionsList");
+      list.innerHTML = "";
+      (result.corrections || []).forEach((c, idx) => {
+        const btnId = `corrSpeakBtn_${idx}`;
+        const card = document.createElement("div");
+        card.className = "bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5";
+        card.innerHTML = `
+          <div class="text-[11px] text-slate-500 line-through">${c.original}</div>
+          <div class="text-xs font-bold text-[#0d9488] leading-relaxed">${c.corrected}</div>
+          <div class="text-[11px] text-slate-600">${c.reason}</div>
+        `;
+        const btn = document.createElement("button");
+        btn.id = btnId;
+        btn.type = "button";
+        btn.className = "mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold bg-white border border-teal-200 text-[#0d9488] px-3 py-1.5 rounded-full hover:bg-teal-50 transition shadow-sm";
+        btn.innerHTML = `
+          <i class="fa-solid fa-volume-high"></i>
+          <span>듣고 따라하기</span>
+        `;
+        btn.addEventListener("click", () => playAudio(c.corrected, btnId));
+        card.appendChild(btn);
+        list.appendChild(card);
+      });
+
+      const section = document.getElementById("feedbackSection");
+      section.classList.remove("hidden");
+      section.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // =========================================================================
+    // 7. MODALS & CUSTOM TOPIC GENERATOR
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById("apiKeyInput").value = getApiKey();
+      updateEngineStatusUI();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.add("hidden");
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      if (val) localStorage.setItem(API_KEY_STORAGE, val);
+      else localStorage.removeItem(API_KEY_STORAGE);
+      ttsCache.clear();
+      updateEngineStatusUI();
+      closeSettingsModal();
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(API_KEY_STORAGE);
+      document.getElementById("apiKeyInput").value = "";
+      ttsCache.clear();
+      updateEngineStatusUI();
+    }
+
+    function openCustomTopicModal() {
+      document.getElementById("customTopicModal").classList.remove("hidden");
+    }
+
+    function closeCustomTopicModal() {
+      document.getElementById("customTopicModal").classList.add("hidden");
+    }
+
+    function buildFallbackTopic(topic) {
+      return {
+        id: `day${days.length + 1}`,
+        label: `Day ${days.length + 1}`,
+        topicEn: topic,
+        topicKo: `${topic} (Custom)`,
+        questions: [
+          {
+            num: "Q8",
+            titleEn: `Q8. Experience with ${topic}`,
+            titleKo: `${topic}에 대한 최근 경험`,
+            question: `Thank you for joining this interview about ${topic}. First, can you describe a recent experience you had related to ${topic}? What made it memorable?`,
+            modelAnswer: `Recently, I had an interesting experience related to ${topic}. What stood out to me was how practical and relevant it has become in everyday life. It actually changed my perspective and made me want to learn more about it.`,
+            vocab: [
+              { en: "stood out to me", ko: "유독 기억에 남다" },
+              { en: "everyday life", ko: "일상생활" },
+              { en: "changed my perspective", ko: "관점을 바꾸다" },
+              { en: "learn more about it", ko: "더 자세히 배우다" }
+            ]
+          },
+          {
+            num: "Q9",
+            titleEn: `Q9. Biggest Advantage of ${topic}`,
+            titleKo: `${topic}의 가장 큰 장점`,
+            question: `In your opinion, what is the biggest advantage or benefit that ${topic} brings to modern society? Why?`,
+            modelAnswer: `For me, the biggest advantage is convenience and accessibility. Nowadays, people are busier than ever, so anything that saves time and improves quality of life is very welcome. It helps us stay connected and make smarter choices.`,
+            vocab: [
+              { en: "convenience and accessibility", ko: "편리함과 접근성" },
+              { en: "saves time", ko: "시간을 절약하다" },
+              { en: "quality of life", ko: "삶의 질" },
+              { en: "smarter choices", ko: "더 현명한 선택" }
+            ]
+          },
+          {
+            num: "Q10",
+            titleEn: `Q10. Challenges Around ${topic}`,
+            titleKo: `${topic}의 우려점과 균형`,
+            question: `Some people raise concerns about ${topic}, while others remain optimistic. Do you think its overall impact is positive or negative?`,
+            modelAnswer: `Overall, I think its impact is positive as long as we approach it thoughtfully. Of course, there are valid concerns we need to manage, but with clear guidelines and balanced habits, the benefits clearly outweigh the downsides.`,
+            vocab: [
+              { en: "approach it thoughtfully", ko: "신중하게 접근하다" },
+              { en: "valid concerns", ko: "타당한 우려" },
+              { en: "balanced habits", ko: "균형 잡힌 습관" },
+              { en: "outweigh the downsides", ko: "단점보다 장점이 크다" }
+            ]
+          },
+          {
+            num: "Q11",
+            titleEn: `Q11. Future of ${topic}`,
+            titleKo: `${topic}의 미래 전망`,
+            question: `Lastly, how do you expect ${topic} to change over the next five years? Give reasons for your answer.`,
+            modelAnswer: `Over the next five years, I expect ${topic} to become even more personalized and sustainable. With rapid technological progress and growing public awareness, companies will likely focus on delivering smarter, more responsible solutions for everyone.`,
+            vocab: [
+              { en: "more personalized", ko: "더 개인화된" },
+              { en: "rapid technological progress", ko: "빠른 기술 발전" },
+              { en: "public awareness", ko: "대중의 인식" },
+              { en: "responsible solutions", ko: "책임감 있는 해결책" }
+            ]
+          }
+        ]
+      };
+    }
+
+    async function generateNewDayTopic() {
+      const topic = document.getElementById("customTopicInput").value.trim();
+      if (!topic) return;
+
+      const btn = document.getElementById("generateTopicBtn");
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>생성 중...</span>`;
+
+      const apiKey = getApiKey();
+      if (apiKey) {
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const prompt = `Create a TOEFL Speaking interview set of 4 questions (Q8, Q9, Q10, Q11) on "${topic}". Return strictly valid JSON with topicEn, topicKo, and questions array (num, titleEn, titleKo, question, modelAnswer, vocab[{en, ko}]).`;
+          const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  topicEn: { type: "STRING" },
+                  topicKo: { type: "STRING" },
+                  questions: {
+                    type: "ARRAY",
+                    items: {
+                      type: "OBJECT",
+                      properties: {
+                        num: { type: "STRING" },
+                        titleEn: { type: "STRING" },
+                        titleKo: { type: "STRING" },
+                        question: { type: "STRING" },
+                        modelAnswer: { type: "STRING" },
+                        vocab: {
+                          type: "ARRAY",
+                          items: {
+                            type: "OBJECT",
+                            properties: { en: { type: "STRING" }, ko: { type: "STRING" } },
+                            required: ["en", "ko"]
+                          }
+                        }
+                      },
+                      required: ["num", "titleEn", "titleKo", "question", "modelAnswer", "vocab"]
+                    }
+                  }
+                },
+                required: ["topicEn", "topicKo", "questions"]
+              }
+            }
+          };
+
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("API fail");
+          const data = await res.json();
+          const generated = JSON.parse(data.candidates[0].content.parts[0].text);
+          days.push({
+            id: `day${days.length + 1}`,
+            label: `Day ${days.length + 1}`,
+            topicEn: generated.topicEn,
+            topicKo: generated.topicKo,
+            questions: generated.questions.slice(0, 4)
+          });
+          document.getElementById("customTopicInput").value = "";
+          closeCustomTopicModal();
+          selectDay(days.length - 1);
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+          return;
+        } catch (_) {
+          // Fall through to local template
+        }
+      }
+
+      days.push(buildFallbackTopic(topic));
+      document.getElementById("customTopicInput").value = "";
+      closeCustomTopicModal();
+      selectDay(days.length - 1);
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+
+    // Initialize on load
+    window.addEventListener("load", () => {
+      renderCard();
+      updateEngineStatusUI();
+      if (window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = () => updateEngineStatusUI();
+      }
+    });
+  </script>
+</body>
+</html>
